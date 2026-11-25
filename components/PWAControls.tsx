@@ -12,11 +12,8 @@ export function PWAInstallButton() {
   if (isInstalled) return null;
 
   const handleClick = async () => {
-    if (isInstallable) {
-      const accepted = await install();
-      if (!accepted) {
-        setShowGuide(true);
-      }
+    const outcome = await install();
+    if (outcome === 'accepted' || outcome === 'dismissed') {
       return;
     }
     setShowGuide(true);
