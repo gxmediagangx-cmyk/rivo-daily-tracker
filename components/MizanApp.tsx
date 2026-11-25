@@ -1,7 +1,14 @@
 'use client';
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { onAuthStateChanged, signInWithPopup, signOut, type User } from 'firebase/auth';
+import {
+  getRedirectResult,
+  onAuthStateChanged,
+  signInWithPopup,
+  signInWithRedirect,
+  signOut,
+  type User,
+} from 'firebase/auth';
 import { RotateCcw } from 'lucide-react';
 import { auth, googleProvider, testConnection } from '@/lib/firebase';
 import {
@@ -110,8 +117,20 @@ function MizanWorkspace() {
     };
   }, []);
 
-  // Firebase Auth listener
+  // Firebase Auth listener + redirect completion
   useEffect(() => {
+    getRedirectResult(auth).catch((err) => {
+      const code = (err as { code?: string })?.code;
+      if (code === 'auth/unauthorized-domain') {
+        const host = typeof window !== 'undefined' ? window.location.hostname : 'this domain';
+        setSyncError(
+          `Firebase blocked sign-in because "${host}" is not in Authorized Domains. Add it in Firebase Console → Authentication → Settings → Authorized domains.`
+        );
+      } else if (code && code !== 'auth/popup-closed-by-user' && code !== 'auth/cancelled-popup-request') {
+        setSyncError(`Sign-in could not be completed (${code}). Your local offline tracker remains active.`);
+      }
+    });
+
     const unsub = onAuthStateChanged(auth, (nextUser) => {
       setUser(nextUser);
       setAuthLoading(false);
@@ -362,9 +381,31 @@ function MizanWorkspace() {
       await signInWithPopup(auth, googleProvider);
     } catch (err) {
       const code = (err as { code?: string })?.code;
-      if (code !== 'auth/popup-closed-by-user' && code !== 'auth/cancelled-popup-request') {
-        setSyncError('Sign-in could not be completed. Your local offline tracker remains active.');
+      if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+        return;
       }
+      if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment') {
+        try {
+          await signInWithRedirect(auth, googleProvider);
+          return;
+        } catch (redirectErr) {
+          const redirectCode = (redirectErr as { code?: string })?.code;
+          setSyncError(
+            `Sign-in could not be completed (${redirectCode ?? 'redirect failed'}). Your local offline tracker remains active.`
+          );
+          return;
+        }
+      }
+      if (code === 'auth/unauthorized-domain') {
+        const host = typeof window !== 'undefined' ? window.location.hostname : 'this domain';
+        setSyncError(
+          `Firebase blocked sign-in because "${host}" is not in Authorized Domains. Add it in Firebase Console → Authentication → Settings → Authorized domains.`
+        );
+        return;
+      }
+      setSyncError(
+        `Sign-in could not be completed${code ? ` (${code})` : ''}. Your local offline tracker remains active.`
+      );
     }
   };
 
@@ -414,7 +455,7 @@ function MizanWorkspace() {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
             <ThemeToggle />
             <PWAInstallButton />
             {activeTab === 'today' && (
