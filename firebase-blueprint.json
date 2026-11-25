@@ -1,0 +1,225 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user profile metadata isolated to the owning user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the profile owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Display name for the user.",
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "User email address.",
+          "maxLength": 200
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": ["ownerId", "displayName", "email", "createdAt", "updatedAt"]
+    },
+    "DailyState": {
+      "title": "DailyState",
+      "description": "Active day checklist state for study tasks, five fixed prayers, physical activity, and daily review video.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "dayLabel": {
+          "type": "string",
+          "description": "Human-readable label for the current active day.",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "dateKey": {
+          "type": "string",
+          "description": "ISO calendar key YYYY-MM-DD for when this active day began.",
+          "minLength": 10,
+          "maxLength": 16,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "studyTasks": {
+          "type": "array",
+          "description": "Bounded list of up to 50 daily study tasks."
+        },
+        "prayers": {
+          "type": "object",
+          "description": "Fixed five daily Muslim prayers status map (fajr, dhuhr, asr, maghrib, isha)."
+        },
+        "physicalActivity": {
+          "type": "object",
+          "description": "Physical activity completion flag and optional short note."
+        },
+        "reviewVideo": {
+          "type": "object",
+          "description": "Daily review video completion flag and optional short note."
+        },
+        "dayNote": {
+          "type": "string",
+          "description": "Optional daily reflection note.",
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when state was initialized."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last modification."
+        }
+      },
+      "required": [
+        "ownerId",
+        "dayLabel",
+        "dateKey",
+        "studyTasks",
+        "prayers",
+        "physicalActivity",
+        "reviewVideo",
+        "dayNote",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DailyRecord": {
+      "title": "DailyRecord",
+      "description": "Archived record created manually when the user presses Start New Day.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "dayLabel": {
+          "type": "string",
+          "description": "Human-readable day label.",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "dateKey": {
+          "type": "string",
+          "description": "YYYY-MM-DD date key for sorting and graphing.",
+          "minLength": 10,
+          "maxLength": 16,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "studyCompleted": {
+          "type": "number",
+          "description": "Number of completed study tasks."
+        },
+        "studyTotal": {
+          "type": "number",
+          "description": "Total number of study tasks planned."
+        },
+        "prayersCompleted": {
+          "type": "number",
+          "description": "Number of completed prayers out of 5."
+        },
+        "prayersTotal": {
+          "type": "number",
+          "description": "Fixed total of 5 daily prayers."
+        },
+        "physicalDone": {
+          "type": "boolean",
+          "description": "Whether physical activity was completed."
+        },
+        "videoDone": {
+          "type": "boolean",
+          "description": "Whether daily review video was completed."
+        },
+        "overallScore": {
+          "type": "number",
+          "description": "Weighted overall completion score from 0 to 100."
+        },
+        "studyTasks": {
+          "type": "array",
+          "description": "Snapshot of study tasks for that day."
+        },
+        "prayers": {
+          "type": "object",
+          "description": "Snapshot of the five prayers status map."
+        },
+        "physicalNote": {
+          "type": "string",
+          "description": "Optional note about physical activity.",
+          "maxLength": 200
+        },
+        "videoNote": {
+          "type": "string",
+          "description": "Optional note about the daily review video.",
+          "maxLength": 200
+        },
+        "dayNote": {
+          "type": "string",
+          "description": "Optional reflection note for the day.",
+          "maxLength": 500
+        },
+        "archivedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the day was archived."
+        }
+      },
+      "required": [
+        "ownerId",
+        "dayLabel",
+        "dateKey",
+        "studyCompleted",
+        "studyTotal",
+        "prayersCompleted",
+        "prayersTotal",
+        "physicalDone",
+        "videoDone",
+        "overallScore",
+        "studyTasks",
+        "prayers",
+        "physicalNote",
+        "videoNote",
+        "dayNote",
+        "archivedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile metadata strictly scoped to the authenticated user."
+    },
+    "/users/{userId}/state/{stateId}": {
+      "schema": { "$ref": "#/entities/DailyState" },
+      "description": "Active day checklist state document ('current') synced across devices."
+    },
+    "/users/{userId}/records/{recordId}": {
+      "schema": { "$ref": "#/entities/DailyRecord" },
+      "description": "Archived daily records saved whenever the user triggers a manual new-day reset."
+    }
+  }
+}
